@@ -48,4 +48,4 @@ The data is largely synthetic and contains 4,616 duplicate rows; **all reported 
 (see report section 07 and 09). Results are not clinically validated.
 
 ## Links
-Report: `docs/` - Live demo: _add URL if deployed_ - Repository: _add GitHub URL_
+https://ai-project-kkuqpnrybckqksgsx3qqmm.streamlit.app/
