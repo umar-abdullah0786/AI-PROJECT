@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="base" x1="120" y1="30" x2="1500" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7EDDD1"/>
+      <stop offset=".48" stop-color="#DDF8F1"/>
+      <stop offset="1" stop-color="#59C8BA"/>
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="0" cy="0" r="1" gradientTransform="matrix(740 420 -480 850 810 470)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FFFC" stop-opacity=".96"/>
+      <stop offset=".72" stop-color="#F4FFFB" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#F4FFFB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveFront" x1="790" y1="650" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#70D8CA" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#21AA9B" stop-opacity=".62"/>
+    </linearGradient>
+    <linearGradient id="waveBack" x1="800" y1="650" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9DE8DC" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#36BBAA" stop-opacity=".48"/>
+    </linearGradient>
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <style>
+      @keyframes heartbeatGlow { 0%, 100% { opacity: .46; } 50% { opacity: .82; } }
+      .heartbeat { animation: heartbeatGlow 4s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .heartbeat { animation: none; } }
+    </style>
+  </defs>
+
+  <path fill="url(#base)" d="M0 0h1600v1000H0z"/>
+  <path fill="url(#centerGlow)" d="M0 0h1600v1000H0z"/>
+
+  <g filter="url(#softBlur)" opacity=".58">
+    <path fill="#F4FFFC" d="M0 0h432v572c-76 21-145 76-205 157C117 858 63 906 0 920V0Z"/>
+    <path fill="#BDEFE6" opacity=".66" d="M0 562c104-49 199-36 281 38 61 55 95 120 151 163v237H0V562Z"/>
+    <path stroke="#168F83" stroke-linecap="round" stroke-linejoin="round" stroke-width="26" opacity=".5"
+      d="M114 12v143c0 100 48 154 126 154s126-54 126-154V12"/>
+    <path stroke="#168F83" stroke-linecap="round" stroke-linejoin="round" stroke-width="23" opacity=".5"
+      d="M240 309v66c0 97 55 151 133 189"/>
+    <circle cx="398" cy="589" r="47" fill="#D4F6F0" stroke="#168F83" stroke-width="20" opacity=".62"/>
+    <path stroke="#168F83" stroke-linecap="round" stroke-width="14" opacity=".58" d="M114 8v77m252-77v77"/>
+  </g>
+
+  <g stroke="#F5FFFC" stroke-linecap="round" stroke-linejoin="round" opacity=".72">
+    <path class="heartbeat" stroke-width="5"
+      d="M1128 73h92l24-27 21 51 29-78 30 81 24-33h47l17-17 19 18h108"/>
+  </g>
+
+  <g fill="#BDF2E9" opacity=".76">
+    <path d="M1510 34h27v63h63v27h-63v63h-27v-63h-63V97h63z"/>
+    <path d="M56 480h24v57h57v24H80v57H56v-57H0v-24h56z"/>
+    <path d="M476 757h22v52h52v22h-52v52h-22v-52h-52v-22h52z"/>
+  </g>
+
+  <g stroke="#E9FFFA" stroke-width="5" opacity=".78">
+    <path d="M1400 267h63l20-31 22 62 25-92 27 99 22-38h22"/>
+    <path d="M8 667h72l17-19 20 42 23-68 25 72 18-27h72"/>
+  </g>
+
+  <g stroke="#F1FFFC" fill="#DDF8F1" fill-opacity=".12" stroke-width="4" opacity=".82">
+    <path d="m1516 209 46 27v54l-46 27-46-27v-54z"/>
+    <path d="M1516 235c-13-15-34-4-29 12 3 10 29 28 29 28s26-18 29-28c5-16-16-27-29-12Z" fill="#F1FFFC"/>
+    <path d="m1516 257 10-13 9 23 9-15h14"/>
+
+    <path d="m1516 354 46 27v54l-46 27-46-27v-54z"/>
+    <rect x="1494" y="389" width="44" height="29" rx="4"/>
+    <path d="M1504 389v-9a12 12 0 0 1 24 0v9m-12 9v10m-5-5h10"/>
+
+    <path d="m1516 499 46 27v54l-46 27-46-27v-54z"/>
+    <g transform="rotate(-42 1516 552)">
+      <rect x="1491" y="541" width="50" height="21" rx="10"/>
+      <path d="M1516 542v19"/>
+    </g>
+  </g>
+
+  <path fill="url(#waveBack)" d="M0 716c179-135 352-118 526-40 174 77 310 134 508 55 192-77 339-130 566-39v308H0V716Z"/>
+  <path fill="url(#waveFront)" d="M0 792c170-119 348-81 515-9 177 77 323 116 507 48 206-76 363-121 578-47v216H0V792Z"/>
+  <path stroke="#DFFFF9" stroke-width="5" opacity=".52"
+    d="M0 792c170-119 348-81 515-9 177 77 323 116 507 48 206-76 363-121 578-47"/>
+</svg>

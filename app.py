@@ -1,302 +1,299 @@
-"""Streamlit UI - Symptom Triage Assistant (ML only: no NLP, no speech, no external AI).
-
-Run:  streamlit run app.py
-"""
+"""Streamlit UI - Symptom-based health triage assistant (ML only)."""
+import base64
 from datetime import datetime
 from html import escape
+from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 from src.data import TIER_NAMES, pretty_symptom
-from src.predict import load_bundle, predict, ABSTAIN_BELOW, TAU
-from src.report import TIER_COLOR, pct, result_row, to_csv, summary_html
+from src.predict import ABSTAIN_BELOW, TAU, load_bundle, predict
+from src.report import result_row, summary_html, to_csv
 
-st.set_page_config(page_title="Symptom Triage Assistant", page_icon="🩺", layout="wide",
-                   initial_sidebar_state="collapsed")
+st.set_page_config(
+    page_title="Symptom Triage Assistant",
+    page_icon="🩺",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 bundle = load_bundle()
-SYMPTOMS = bundle["symptoms"]
-
-# ----------------------------------------------------------------------------- text
-T = {
-    "en": {
-        "title": "Symptom Triage Assistant",
-        "subtitle": "Pick your symptoms to see possible conditions and how soon you should get medical care.",
-        "disclaimer": "Not a doctor - no diagnosis, no prescriptions.",
-        "steps": ["Select symptoms", "Analyse", "Read the result"],
-        "pick": "Your symptoms",
-        "placeholder": "Type to search, e.g. headache, high fever, vomiting",
-        "examples": "Or try an example",
-        "count": "{n} symptom(s) selected",
-        "tip": "Add at least 3 symptoms for a more reliable result.",
-        "analyse": "Analyse symptoms",
-        "clear": "Clear",
-        "empty_title": "Your result will appear here",
-        "empty_body": "Select the symptoms you have on the left and press <b>Analyse symptoms</b>. "
-                      "You will get the most likely conditions, how urgently to see a doctor and why.",
-        "urg": {
-            2: ("Possible emergency", "Call <b>Rescue 1122</b> (or Edhi 115) or go to the nearest hospital now. "
-                                      "Do not wait for more information from this app."),
-            1: ("See a doctor soon", "Book an appointment with a doctor within a day or two."),
-            0: ("Routine", "Rest and self-care may be enough. See a doctor if symptoms last more than a few "
-                           "days or get worse."),
-        },
-        "lowconf": "The model is not confident (top match {c:.0%}, below {t:.0%}). Treat the list as weak hints.",
-        "conds": "Most likely conditions",
-        "followup": "Do you also have any of these? Tap to add",
-        "why": "Why this result",
-        "why_help": "How much the top match drops if each symptom is removed",
-        "download": "Download",
-        "dl_summary": "Doctor-visit summary (printable)",
-        "dl_csv": "This result (CSV)",
-        "summary_help": "Open the file in a browser and use Print → Save as PDF.",
-    },
-    "ur": {
-        "title": "علامات ٹرائیاج اسسٹنٹ",
-        "subtitle": "اپنی علامات چنیں اور دیکھیں کہ کون سی بیماریاں ممکن ہیں اور ڈاکٹر کو کتنی جلدی دکھانا ہے۔",
-        "disclaimer": "یہ ڈاکٹر نہیں ہے - نہ تشخیص، نہ دوا۔",
-        "steps": ["علامات چنیں", "تجزیہ کریں", "نتیجہ پڑھیں"],
-        "pick": "آپ کی علامات",
-        "placeholder": "تلاش کے لیے لکھیں، مثلاً headache, fever",
-        "examples": "یا کوئی مثال آزمائیں",
-        "count": "{n} علامات منتخب",
-        "tip": "بہتر نتیجے کے لیے کم از کم 3 علامات شامل کریں۔",
-        "analyse": "تجزیہ کریں",
-        "clear": "صاف کریں",
-        "empty_title": "نتیجہ یہاں نظر آئے گا",
-        "empty_body": "بائیں طرف اپنی علامات چنیں اور <b>تجزیہ کریں</b> دبائیں۔ آپ کو ممکنہ بیماریاں، "
-                      "ڈاکٹر کو دکھانے کی جلدی اور اس کی وجہ نظر آئے گی۔",
-        "urg": {
-            2: ("ممکنہ ایمرجنسی", "ابھی <b>ریسکیو 1122</b> (یا ایدھی 115) پر کال کریں یا قریبی ہسپتال جائیں۔ "
-                                  "اس ایپ پر مزید انتظار نہ کریں۔"),
-            1: ("جلد ڈاکٹر سے ملیں", "ایک دو دن کے اندر ڈاکٹر سے وقت لیں۔"),
-            0: ("معمول کی حالت", "آرام اور احتیاط کافی ہو سکتی ہے۔ اگر علامات چند دن سے زیادہ رہیں یا بڑھیں "
-                                 "تو ڈاکٹر سے ملیں۔"),
-        },
-        "lowconf": "ماڈل کو یقین نہیں ہے (سب سے زیادہ میچ {c:.0%}، جو {t:.0%} سے کم ہے)۔ فہرست کو صرف اشارہ سمجھیں۔",
-        "conds": "سب سے ممکنہ بیماریاں",
-        "followup": "کیا آپ کو یہ بھی ہے؟ شامل کرنے کے لیے دبائیں",
-        "why": "یہ نتیجہ کیوں",
-        "why_help": "ہر علامت ہٹانے سے سب سے اوپر والے میچ میں کتنی کمی آتی ہے",
-        "download": "ڈاؤن لوڈ",
-        "dl_summary": "ڈاکٹر کے لیے خلاصہ (پرنٹ کے قابل)",
-        "dl_csv": "یہ نتیجہ (CSV)",
-        "summary_help": "فائل براؤزر میں کھولیں اور Print → Save as PDF کریں۔",
-    },
-}
-
-EXAMPLES = {
+symptoms = bundle["symptoms"]
+background_image = base64.b64encode(
+    (Path(__file__).parent / "assets" / "medical-background.svg").read_bytes()
+).decode("ascii")
+examples = {
     "❤️ Chest pain": ["chest_pain", "vomiting", "breathlessness", "sweating"],
-    "🤒 Fever & chills": ["high_fever", "chills", "sweating", "headache", "nausea", "vomiting", "muscle_pain"],
+    "🤒 Fever & chills": ["high_fever", "chills", "sweating", "headache", "nausea", "vomiting"],
     "🤧 Cold": ["continuous_sneezing", "runny_nose", "cough", "headache", "chills", "fatigue"],
     "🧴 Skin rash": ["itching", "skin_rash", "nodal_skin_eruptions", "dischromic_patches"],
-    "🚻 Burning urine": ["burning_micturition", "bladder_discomfort", "foul_smell_of_urine",
-                        "continuous_feel_of_urine"],
+    "🚻 Burning urine": [
+        "burning_micturition",
+        "bladder_discomfort",
+        "foul_smell_of_urine",
+        "continuous_feel_of_urine",
+    ],
 }
-EXAMPLES = {k: [s for s in v if s in SYMPTOMS] for k, v in EXAMPLES.items()}
-URG_ICON = {2: "🚨", 1: "🩺", 0: "✅"}
+examples = {name: [symptom for symptom in values if symptom in symptoms]
+            for name, values in examples.items()}
 
-# ----------------------------------------------------------------------------- state
 ss = st.session_state
 ss.setdefault("chosen", [])
-ss.setdefault("analysed", False)
-ss.setdefault("history", [])
-ss.setdefault("last_key", None)
-ss.setdefault("lang", "en")
+ss.setdefault("page", "select")
 
 
 def load_example(name):
-    ss.chosen = list(EXAMPLES[name])
-    ss.analysed = True
+    ss.chosen = list(examples[name])
+    ss.page = "select"
 
 
-def add_followup():
-    s = ss.get("followup_pick")
-    if s and s not in ss.chosen:
-        ss.chosen = ss.chosen + [s]
-    ss.followup_pick = None
-
-
-def clear_all():
+def clear_symptoms():
     ss.chosen = []
-    ss.analysed = False
 
 
-def on_select():
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background-color:#e9f9f4;
+        background-image:
+            linear-gradient(rgba(246,255,251,.42),rgba(235,251,246,.42)),
+            url("data:image/svg+xml;base64,{background_image}");
+        background-size:cover;
+        background-position:center center;
+        background-repeat:no-repeat;
+        background-attachment:fixed;
+    }
+    .stApp > header,[data-testid="stHeader"] {background:transparent!important}
+    .block-container {max-width:1200px;padding-top:2.5rem;padding-bottom:3rem}
+    #MainMenu,footer {visibility:hidden}
+    .hero {
+        background:linear-gradient(135deg,#0f766e 0%,#115e59 100%);
+        color:#fff;border-radius:20px;padding:27px 32px;margin-bottom:20px;
+    }
+    .hero h1 {color:#fff;font-size:2rem;margin:0 0 5px;padding:0}
+    .hero p {color:#fff;margin:0;opacity:.92;font-size:1.04rem}
+    .hero .notice {
+        display:inline-block;margin-top:13px;background:rgba(255,255,255,.15);
+        border:1px solid rgba(255,255,255,.3);border-radius:999px;
+        padding:5px 13px;font-size:.88rem;
+    }
+    .steps {display:flex;gap:12px;margin:4px 0 20px;flex-wrap:wrap}
+    .step {display:flex;align-items:center;gap:9px;color:#0f766e;font-size:.94rem;font-weight:600}
+    .step .n {
+        width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+        justify-content:center;background:#0f766e;color:#fff;font-weight:700;
+    }
+    .step .sep {color:#cbd5e1;margin-left:4px}
+    .empty {
+        border:1px dashed #cbd5e1;border-radius:18px;padding:40px 24px;
+        text-align:center;color:#6b7280;background:rgba(255,255,255,.8);
+    }
+    .empty .icon {font-size:2.3rem}
+    .empty h3 {color:#374151;margin:.45rem 0}
+    .urgency {border-radius:16px;padding:18px 22px;margin-bottom:14px;border:1px solid}
+    .urgency .title {font-size:1.4rem;font-weight:800;margin-bottom:4px}
+    .urgency .description {font-size:1rem;color:#374151}
+    .condition {
+        border:1px solid #e5e7eb;border-radius:15px;padding:12px 16px;
+        margin-bottom:10px;background:rgba(255,255,255,.94);
+    }
+    .condition-row {display:flex;align-items:center;gap:10px}
+    .condition-name {font-weight:700;font-size:1.02rem;flex:1;color:#1f2937}
+    .condition-pct {font-weight:700;color:#111827;white-space:nowrap}
+    .rank {
+        width:26px;height:26px;border-radius:8px;background:#eff7f6;color:#0f766e;
+        font-weight:800;display:flex;align-items:center;justify-content:center;
+    }
+    .tier {
+        border-radius:999px;padding:3px 11px;font-size:.76rem;font-weight:700;
+        white-space:nowrap;
+    }
+    .bar {height:8px;background:#f3f4f6;border-radius:99px;margin-top:10px;overflow:hidden}
+    .bar-fill {height:100%;border-radius:99px}
+    .section-title {font-weight:750;color:#111827;margin:14px 0 9px;font-size:1.02rem}
+    .symptom-chip {
+        display:inline-block;background:#eff7f6;border:1px solid #d5e8e5;color:#0f766e;
+        border-radius:999px;padding:5px 11px;margin:3px 4px 3px 0;font-size:.88rem;
+    }
+    .low-confidence {
+        background:#fffbeb;border:1px solid #fde68a;color:#92400e;
+        border-radius:12px;padding:11px 14px;margin-bottom:14px;
+    }
+    @media (max-width:768px) {
+        .stApp {background-attachment:scroll;background-position:center center}
+    }
+    </style>
+    """.replace("{background_image}", background_image),
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    '<div class="hero"><h1>🩺 Symptom Triage Assistant</h1>'
+    '<p>Pick your symptoms to see possible conditions and how soon you should get medical care.</p>'
+    '<span class="notice">⚠️ Not a doctor - no diagnosis, no prescriptions.</span></div>',
+    unsafe_allow_html=True,
+)
+
+stage = 2 if ss.page == "result" else 1 if ss.chosen else 0
+step_labels = ["Select symptoms", "Analyse", "Read the result"]
+step_markup = "".join(
+    f'<div class="step"><span class="n">{index + 1}</span>{label}'
+    f'{"<span class=sep>›</span>" if index < 2 else ""}</div>'
+    for index, label in enumerate(step_labels[:stage + 1])
+)
+st.markdown(f'<div class="steps">{step_markup}</div>', unsafe_allow_html=True)
+
+left, right = st.columns([1.1, 1.2], gap="large")
+
+if ss.page == "select":
+    with left:
+        with st.container(border=True):
+            st.multiselect(
+                "Your symptoms",
+                symptoms,
+                key="chosen",
+                format_func=pretty_symptom,
+                placeholder="Type to search, e.g. headache, high fever, vomiting",
+            )
+            count = len(ss.chosen)
+            st.caption(
+                f"{count} symptom(s) selected"
+                + (" · Add at least 3 symptoms for a more reliable result." if 0 < count < 3 else "")
+            )
+            analyse, clear = st.columns([2, 1])
+            if analyse.button("Analyse symptoms", type="primary", disabled=not ss.chosen, width="stretch"):
+                ss.page = "result"
+                st.rerun()
+            clear.button("Clear", on_click=clear_symptoms, disabled=not ss.chosen, width="stretch")
+
+        st.caption("Or try an example")
+        example_names = list(examples)
+        for start in range(0, len(example_names), 3):
+            buttons = st.columns(3)
+            for button, name in zip(buttons, example_names[start:start + 3]):
+                button.button(
+                    name,
+                    key=f"example_{name}",
+                    on_click=load_example,
+                    args=(name,),
+                    width="stretch",
+                )
+
+    with right:
+        st.markdown(
+            '<div class="empty"><div class="icon">🔍</div><h3>Your result will appear here</h3>'
+            '<div>Select the symptoms you have on the left and press <b>Analyse symptoms</b>. '
+            'Your results will open on a separate screen.</div></div>',
+            unsafe_allow_html=True,
+        )
+else:
     if not ss.chosen:
-        ss.analysed = False
+        ss.page = "select"
+        st.rerun()
 
+    with left:
+        if st.button("← Back to symptoms", width="content"):
+            ss.page = "select"
+            st.rerun()
+        with st.container(border=True):
+            st.markdown('<div class="section-title">Your symptoms</div>', unsafe_allow_html=True)
+            st.markdown(
+                "".join(
+                    f'<span class="symptom-chip">{escape(pretty_symptom(symptom))}</span>'
+                    for symptom in ss.chosen
+                ),
+                unsafe_allow_html=True,
+            )
+            st.caption(f"{len(ss.chosen)} symptom(s) selected")
 
-# ----------------------------------------------------------------------------- style
-st.markdown("""
-<style>
-.block-container{padding-top:3.6rem;padding-bottom:3rem;max-width:1200px}
-#MainMenu, footer {visibility:hidden}
-.hero{background:linear-gradient(135deg,#0F766E 0%,#115E59 100%);color:#fff;border-radius:18px;
-      padding:26px 30px;margin-bottom:18px}
-.hero h1{color:#fff;font-size:2rem;margin:0 0 4px 0;padding:0}
-.hero p{margin:0;opacity:.92;font-size:1.02rem}
-.hero .pill{display:inline-block;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
-      border-radius:999px;padding:3px 12px;font-size:.85rem}
-.steps{display:flex;gap:10px;margin:4px 0 18px 0;flex-wrap:wrap}
-.step{display:flex;align-items:center;gap:8px;color:#6B7280;font-size:.92rem}
-.step .n{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-         background:#E5E7EB;color:#374151;font-weight:700;font-size:.85rem}
-.step.on{color:#0F766E;font-weight:600}.step.on .n{background:#0F766E;color:#fff}
-.step .sep{color:#D1D5DB;margin-left:6px}
-.urg{border-radius:16px;padding:18px 22px;margin-bottom:14px;border:1px solid}
-.urg .t{font-size:1.45rem;font-weight:800;margin-bottom:4px}
-.urg .d{font-size:1rem;color:#374151}
-.conf{background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;border-radius:12px;padding:10px 14px;
-      font-size:.92rem;margin-bottom:14px}
-.cond{border:1px solid #E5E7EB;border-radius:14px;padding:12px 16px;margin-bottom:10px;background:#fff}
-.cond .row{display:flex;align-items:center;gap:10px}
-.cond .name{font-weight:700;font-size:1.02rem;flex:1}
-.cond .pct{font-weight:700;color:#111827;font-variant-numeric:tabular-nums}
-.badge{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
-.bar{height:8px;background:#F3F4F6;border-radius:99px;margin-top:9px;overflow:hidden}
-.bar>div{height:100%;border-radius:99px}
-.rank{width:24px;height:24px;border-radius:7px;background:#F0F7F6;color:#0F766E;font-weight:800;
-      display:flex;align-items:center;justify-content:center;font-size:.8rem}
-.why{display:grid;grid-template-columns:minmax(120px,38%) 1fr 52px;gap:6px 10px;align-items:center;font-size:.92rem;padding-bottom:10px}
-.why .b{height:10px;background:#F3F4F6;border-radius:99px;overflow:hidden}
-.why .b>div{height:100%;background:#0F766E;border-radius:99px}
-.why .v{text-align:right;font-variant-numeric:tabular-nums;color:#374151}
-.empty{border:2px dashed #D1D5DB;border-radius:18px;padding:40px 28px;text-align:center;color:#6B7280}
-.empty .i{font-size:2.6rem}.empty h3{color:#374151;margin:.4rem 0}
-.h{font-weight:700;color:#111827;margin:14px 0 8px 0;font-size:1.02rem}
-.foot{color:#9CA3AF;font-size:.8rem;text-align:center;margin-top:30px}
-.rtl{direction:rtl;text-align:right}
-</style>
-""", unsafe_allow_html=True)
+    with right:
+        try:
+            result = predict(ss.chosen)
+        except ValueError as error:
+            st.error(str(error))
+            st.stop()
 
-# ----------------------------------------------------------------------------- sidebar
+        urgency = result["urgency"]
+        urgency_info = {
+            2: ("Possible emergency", "Call your local emergency number or go to the nearest hospital now.",
+                "#b91c1c"),
+            1: ("See a doctor soon", "Book an appointment with a doctor within a day or two.", "#ea580c"),
+            0: ("Routine", "Rest and self-care may be enough. See a doctor if symptoms persist or worsen.",
+                "#16a34a"),
+        }
+        title, description, color = urgency_info[urgency]
+        st.markdown(
+            f'<div class="urgency" style="background:{color}12;border-color:{color}55">'
+            f'<div class="title" style="color:{color}">🩺 {title}</div>'
+            f'<div class="description">{description}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+        if result["inconclusive"]:
+            st.markdown(
+                f'<div class="low-confidence">The model is not confident '
+                f'(top match {result["confidence"]:.0%}, below {ABSTAIN_BELOW:.0%}). '
+                'Treat the list as weak hints and consult a doctor.</div>',
+                unsafe_allow_html=True,
+            )
+
+        st.markdown('<div class="section-title">Most likely conditions</div>', unsafe_allow_html=True)
+        cards = []
+        for index, condition in enumerate(result["top"], start=1):
+            tier_color = {2: "#b91c1c", 1: "#ea580c", 0: "#16a34a"}[condition["tier"]]
+            percent = max(condition["prob"] * 100, 1.5)
+            cards.append(
+                f'<div class="condition"><div class="condition-row">'
+                f'<span class="rank">{index}</span>'
+                f'<span class="condition-name">{escape(condition["disease"])}</span>'
+                f'<span class="tier" style="background:{tier_color}1a;color:{tier_color}">'
+                f'{escape(TIER_NAMES[condition["tier"]])}</span>'
+                f'<span class="condition-pct">{condition["prob"]:.0%}</span></div>'
+                f'<div class="bar"><div class="bar-fill" '
+                f'style="width:{percent:.1f}%;background:{tier_color}"></div></div></div>'
+            )
+        st.markdown("".join(cards), unsafe_allow_html=True)
+
+        if result["follow_up"]:
+            st.markdown("**Do you also have any of these?**")
+            st.caption(", ".join(pretty_symptom(symptom) for symptom in result["follow_up"]))
+
+        with st.expander("💡 Why this result?"):
+            st.caption("How much the top match changes if each symptom is removed.")
+            for symptom, change in result["why"]:
+                st.write(f"- {pretty_symptom(symptom)}: {change:+.0%}")
+
+        st.markdown('<div class="section-title">⬇ Download</div>', unsafe_allow_html=True)
+        stamp = f"{datetime.now():%Y%m%d_%H%M}"
+        row = result_row(ss.chosen, result)
+        summary_col, csv_col = st.columns(2)
+        summary_col.download_button(
+            "Doctor-visit summary (printable)",
+            summary_html(ss.chosen, result, bundle["name"]),
+            file_name=f"symptom_summary_{stamp}.html",
+            mime="text/html",
+            width="stretch",
+            help="Open the file in a browser and use Print → Save as PDF.",
+            on_click="ignore",
+        )
+        csv_col.download_button(
+            "This result (CSV)",
+            to_csv([row]),
+            file_name=f"triage_result_{stamp}.csv",
+            mime="text/csv",
+            width="stretch",
+            on_click="ignore",
+        )
+
 with st.sidebar:
-    st.radio("Language / زبان", ["en", "ur"], key="lang", horizontal=True,
-             format_func=lambda x: "English" if x == "en" else "اردو")
-    st.divider()
-    st.markdown("#### 🚑 Emergency (Pakistan)")
-    st.markdown("**Rescue 1122** · **Edhi 115**")
+    st.markdown("#### 🚑 Emergency")
+    st.markdown("Call your local emergency number or go to the nearest hospital for severe symptoms.")
     st.divider()
     with st.expander("About the model and its limits"):
         st.markdown(f"""
 - Model: **{bundle['name']}**, trained on 304 unique symptom patterns (41 conditions, 132 symptoms).
-- Urgency = highest level among the top match and any condition with probability ≥ {TAU:.0%} (safety-first rule).
-- Below {ABSTAIN_BELOW:.0%} confidence the result is marked *not confident*.
-- The data is a public, largely synthetic benchmark - results are **not clinically validated**.
-- The app never suggests medicines or doses.
+- Urgency = highest level among the top match and any condition with probability ≥ {TAU:.0%}.
+- The training data is a public, largely synthetic benchmark - results are **not clinically validated**.
+- Nothing you select is stored or sent anywhere.
 """)
-
-L = T[ss.lang]
-rtl = " rtl" if ss.lang == "ur" else ""
-
-# ----------------------------------------------------------------------------- header
-st.markdown(
-    f'<div class="hero{rtl}"><h1>🩺 {L["title"]}</h1><p>{L["subtitle"]}</p>'
-    f'<span class="pill">⚠️ {L["disclaimer"]}</span></div>', unsafe_allow_html=True)
-
-stage = 2 if (ss.analysed and ss.chosen) else (1 if ss.chosen else 0)
-steps = "".join(
-    f'<div class="step{" on" if i <= stage else ""}"><span class="n">{i + 1}</span>{s}'
-    f'{"<span class=sep>›</span>" if i < 2 else ""}</div>' for i, s in enumerate(L["steps"]))
-st.markdown(f'<div class="steps{rtl}">{steps}</div>', unsafe_allow_html=True)
-
-left, right = st.columns([1.1, 1.2], gap="large")
-
-# ----------------------------------------------------------------------------- input
-with left:
-    with st.container(border=True):
-        st.multiselect(L["pick"], SYMPTOMS, key="chosen", format_func=pretty_symptom,
-                       placeholder=L["placeholder"], on_change=on_select)
-        n = len(ss.chosen)
-        st.caption(L["count"].format(n=n) + (f" · {L['tip']}" if 0 < n < 3 else ""))
-        b1, b2 = st.columns([2, 1])
-        if b1.button(L["analyse"], type="primary", disabled=not ss.chosen, width="stretch"):
-            ss.analysed = True
-        b2.button(L["clear"], on_click=clear_all, disabled=not ss.chosen, width="stretch")
-
-    st.caption(L["examples"])
-    names = list(EXAMPLES)
-    for i in range(0, len(names), 3):
-        cols = st.columns(3)
-        for c, name in zip(cols, names[i:i + 3]):
-            c.button(name, key=f"ex_{name}", on_click=load_example, args=(name,), width="stretch")
-
-# ----------------------------------------------------------------------------- result
-with right:
-    if not (ss.analysed and ss.chosen):
-        st.markdown(f'<div class="empty{rtl}"><div class="i">🔍</div><h3>{L["empty_title"]}</h3>'
-                    f'<div>{L["empty_body"]}</div></div>', unsafe_allow_html=True)
-    else:
-        try:
-            r = predict(ss.chosen)
-        except ValueError as e:
-            st.error(str(e)); st.stop()
-
-        # remember each new analysis once for the session history / CSV
-        key = tuple(sorted(ss.chosen))
-        if key != ss.last_key:
-            ss.history.append(result_row(ss.chosen, r)); ss.last_key = key
-
-        u = r["urgency"]; col = TIER_COLOR[u]; title, desc = L["urg"][u]
-        st.markdown(
-            f'<div class="urg{rtl}" style="background:{col}12;border-color:{col}55">'
-            f'<div class="t" style="color:{col}">{URG_ICON[u]} {title}</div><div class="d">{desc}</div></div>',
-            unsafe_allow_html=True)
-        if r["inconclusive"]:
-            st.markdown(f'<div class="conf{rtl}">{L["lowconf"].format(c=r["confidence"], t=ABSTAIN_BELOW)}</div>',
-                        unsafe_allow_html=True)
-
-        st.markdown(f'<div class="h{rtl}">{L["conds"]}</div>', unsafe_allow_html=True)
-        cards = ""
-        for i, t in enumerate(r["top"], 1):
-            c = TIER_COLOR[t["tier"]]; w = max(t["prob"] * 100, 1.5)
-            cards += (f'<div class="cond"><div class="row"><span class="rank">{i}</span>'
-                      f'<span class="name">{escape(t["disease"])}</span>'
-                      f'<span class="badge" style="background:{c}1A;color:{c}">{TIER_NAMES[t["tier"]]}</span>'
-                      f'<span class="pct">{pct(t["prob"])}</span></div>'
-                      f'<div class="bar"><div style="width:{w:.1f}%;background:{c}"></div></div></div>')
-        st.markdown(cards, unsafe_allow_html=True)
-
-        if r["follow_up"]:
-            st.pills(L["followup"], r["follow_up"], key="followup_pick", on_change=add_followup,
-                     format_func=lambda s: "+ " + pretty_symptom(s), selection_mode="single")
-
-        with st.expander(f"💡 {L['why']}", expanded=False):
-            st.caption(L["why_help"])
-            top = max((abs(d) for _, d in r["why"]), default=0) or 1
-            rows = "".join(
-                f'<div>{escape(pretty_symptom(s))}</div>'
-                f'<div class="b"><div style="width:{abs(d) / top * 100:.0f}%;'
-                f'{"background:#9CA3AF" if d < 0 else ""}"></div></div><div class="v">{d:+.0%}</div>'
-                for s, d in r["why"])
-            st.markdown(f'<div class="why">{rows}</div>', unsafe_allow_html=True)
-
-        st.markdown(f'<div class="h{rtl}">⬇ {L["download"]}</div>', unsafe_allow_html=True)
-        d1, d2 = st.columns(2)
-        stamp = f"{datetime.now():%Y%m%d_%H%M}"
-        d1.download_button(L["dl_summary"], summary_html(ss.chosen, r, bundle["name"]),
-                           file_name=f"symptom_summary_{stamp}.html", mime="text/html",
-                           width="stretch", help=L["summary_help"], on_click="ignore")
-        d2.download_button(L["dl_csv"], to_csv([result_row(ss.chosen, r)]),
-                           file_name=f"triage_result_{stamp}.csv", mime="text/csv",
-                           width="stretch", on_click="ignore")
-
-# session history goes last so it already includes this run's result
-with st.sidebar:
-    st.divider()
-    st.markdown("#### This session")
-    hist = ss.history
-    st.caption(f"{len(hist)} analysis(es). Nothing is stored after you close the page.")
-    if hist:
-        st.dataframe(pd.DataFrame(hist)[["timestamp", "urgency", "condition_1", "probability_1"]],
-                     hide_index=True, width="stretch")
-        st.download_button("⬇ Session history (CSV)", to_csv(hist),
-                           file_name=f"triage_history_{datetime.now():%Y%m%d_%H%M}.csv",
-                           mime="text/csv", width="stretch", on_click="ignore")
-        if st.button("Clear history", width="stretch"):
-            ss.history = []; ss.last_key = None; st.rerun()
-
-st.markdown('<div class="foot">Air University, Kamra Campus · AI Lab CCA · Educational prototype, '
-            'not clinically validated · No data is stored or sent anywhere</div>', unsafe_allow_html=True)
