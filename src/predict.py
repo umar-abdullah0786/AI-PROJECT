@@ -34,7 +34,8 @@ def predict(selected, top_k=3, bundle=None):
     p = model.predict_proba(x)[0]
     order = np.argsort(-p)
     top = [{"disease": classes[i], "prob": float(p[i]), "tier": int(tiers[i])} for i in order[:top_k]]
-    urgency = int(max(tiers[order[0]], tiers[p >= TAU].max()))
+    flagged = tiers[p >= TAU]
+    urgency = int(max(tiers[order[0]], flagged.max() if flagged.size else 0))
     conf = float(p[order[0]])
 
     # model-agnostic explanation: drop one symptom at a time (occlusion)
