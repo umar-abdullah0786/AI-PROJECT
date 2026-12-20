@@ -1,0 +1,772 @@
+{
+  "n_unique_rows": 304,
+  "n_symptoms": 132,
+  "n_diseases": 41,
+  "raw_train_rows": 4920,
+  "raw_test_rows": 42,
+  "test_rows_seen_in_train": 41,
+  "leaky": {
+    "Decision Tree": 0.9761904761904762,
+    "KNN": 1.0,
+    "Logistic Regression": 1.0,
+    "ANN (MLP)": 0.9761904761904762
+  },
+  "cv": {
+    "Decision Tree": {
+      "plain": {
+        "macro_f1": [
+          0.5282520325203253,
+          0.06380042126599185
+        ],
+        "acc": {
+          "keep1.0": [
+            0.6213661202185793,
+            0.06390789230351111
+          ],
+          "keep0.75": [
+            0.48527868852459016,
+            0.05074456639427914
+          ],
+          "keep0.5": [
+            0.31691803278688524,
+            0.0369405632557524
+          ],
+          "keep0.3": [
+            0.2058360655737705,
+            0.01947264980166559
+          ],
+          "noise2": [
+            0.4971256830601093,
+            0.03800840245879345
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            0.647704918032787,
+            0.06063446680644521
+          ],
+          "keep0.75": [
+            0.5221092896174863,
+            0.04907860274918911
+          ],
+          "keep0.5": [
+            0.3563715846994535,
+            0.03876848887874242
+          ],
+          "keep0.3": [
+            0.249224043715847,
+            0.02235944849819734
+          ],
+          "noise2": [
+            0.5273989071038252,
+            0.035570699841452745
+          ]
+        }
+      },
+      "aug": {
+        "macro_f1": [
+          0.9661788617886179,
+          0.041879310652371396
+        ],
+        "acc": {
+          "keep1.0": [
+            0.9801639344262295,
+            0.024295502308259515
+          ],
+          "keep0.75": [
+            0.8807431693989072,
+            0.031882192295283975
+          ],
+          "keep0.5": [
+            0.674863387978142,
+            0.043063437778765076
+          ],
+          "keep0.3": [
+            0.4783278688524589,
+            0.042795162819683666
+          ],
+          "noise2": [
+            0.6886557377049181,
+            0.029326654667935822
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            0.9867759562841529,
+            0.016197001538839666
+          ],
+          "keep0.75": [
+            0.9135956284153005,
+            0.03412452408047375
+          ],
+          "keep0.5": [
+            0.7339672131147541,
+            0.0413996456965522
+          ],
+          "keep0.3": [
+            0.5578360655737704,
+            0.024883150735792618
+          ],
+          "noise2": [
+            0.7070710382513661,
+            0.029993252747369428
+          ]
+        }
+      }
+    },
+    "KNN": {
+      "plain": {
+        "macro_f1": [
+          1.0,
+          0.0
+        ],
+        "acc": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9551693989071038,
+            0.014914793779560523
+          ],
+          "keep0.5": [
+            0.6726994535519125,
+            0.05156758074755874
+          ],
+          "keep0.3": [
+            0.3991475409836066,
+            0.031705172325085955
+          ],
+          "noise2": [
+            0.9980218579234974,
+            0.0016152694895599652
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9597704918032786,
+            0.01691358436878316
+          ],
+          "keep0.5": [
+            0.6884699453551912,
+            0.05819720875138998
+          ],
+          "keep0.3": [
+            0.4155737704918033,
+            0.03947383036979594
+          ],
+          "noise2": [
+            0.9980218579234974,
+            0.0016152694895599652
+          ]
+        }
+      },
+      "aug": {
+        "macro_f1": [
+          1.0,
+          0.0
+        ],
+        "acc": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9512786885245902,
+            0.009364889513674618
+          ],
+          "keep0.5": [
+            0.7367213114754099,
+            0.026628118694094365
+          ],
+          "keep0.3": [
+            0.5025355191256831,
+            0.03615966530659477
+          ],
+          "noise2": [
+            0.9940765027322405,
+            0.0038275714342902814
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9571912568306011,
+            0.014391230935710968
+          ],
+          "keep0.5": [
+            0.7577267759562841,
+            0.04816796039125443
+          ],
+          "keep0.3": [
+            0.5314207650273224,
+            0.06883120497698707
+          ],
+          "noise2": [
+            0.9940765027322405,
+            0.0038275714342902814
+          ]
+        }
+      }
+    },
+    "Logistic Regression": {
+      "plain": {
+        "macro_f1": [
+          1.0,
+          0.0
+        ],
+        "acc": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9762841530054646,
+            0.010132744906228876
+          ],
+          "keep0.5": [
+            0.8287759562841531,
+            0.034025696710997096
+          ],
+          "keep0.3": [
+            0.5748087431693989,
+            0.03982868146874303
+          ],
+          "noise2": [
+            0.9993333333333334,
+            0.0013333333333333196
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9980218579234974,
+            0.0016152694895599652
+          ],
+          "keep0.5": [
+            0.9381639344262295,
+            0.008083413563926526
+          ],
+          "keep0.3": [
+            0.7591803278688525,
+            0.01582964944862071
+          ],
+          "noise2": [
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "aug": {
+        "macro_f1": [
+          1.0,
+          0.0
+        ],
+        "acc": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9789071038251367,
+            0.008602696679411779
+          ],
+          "keep0.5": [
+            0.8728961748633879,
+            0.021387282854465665
+          ],
+          "keep0.3": [
+            0.6794863387978142,
+            0.021146103507999368
+          ],
+          "noise2": [
+            0.9980327868852459,
+            0.003934426229508192
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9960655737704919,
+            0.0032124455643058217
+          ],
+          "keep0.5": [
+            0.9690710382513661,
+            0.00271249697180129
+          ],
+          "keep0.3": [
+            0.8849289617486338,
+            0.015818568814928328
+          ],
+          "noise2": [
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "ANN (MLP)": {
+      "plain": {
+        "macro_f1": [
+          1.0,
+          0.0
+        ],
+        "acc": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9683825136612022,
+            0.011235036465129022
+          ],
+          "keep0.5": [
+            0.8551475409836066,
+            0.02625605214269388
+          ],
+          "keep0.3": [
+            0.6741748633879782,
+            0.03108953663412274
+          ],
+          "noise2": [
+            0.999344262295082,
+            0.001311475409836049
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.998688524590164,
+            0.002622950819672143
+          ],
+          "keep0.5": [
+            0.9683934426229509,
+            0.006588777278468439
+          ],
+          "keep0.3": [
+            0.8861530054644808,
+            0.03153219680007043
+          ],
+          "noise2": [
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "aug": {
+        "macro_f1": [
+          1.0,
+          0.0
+        ],
+        "acc": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.9762841530054643,
+            0.005820121073527579
+          ],
+          "keep0.5": [
+            0.8703060109289618,
+            0.01997566676442288
+          ],
+          "keep0.3": [
+            0.6842185792349726,
+            0.018645154674271153
+          ],
+          "noise2": [
+            0.9940983606557378,
+            0.006009935337647011
+          ]
+        },
+        "top3": {
+          "keep1.0": [
+            1.0,
+            0.0
+          ],
+          "keep0.75": [
+            0.994087431693989,
+            0.0038161330415233006
+          ],
+          "keep0.5": [
+            0.9638032786885246,
+            0.005570297857467641
+          ],
+          "keep0.3": [
+            0.8842185792349728,
+            0.012924595893644215
+          ],
+          "noise2": [
+            0.999344262295082,
+            0.001311475409836049
+          ]
+        }
+      }
+    }
+  },
+  "best_params": {
+    "Decision Tree": {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1
+    },
+    "KNN": {
+      "metric": "hamming",
+      "n_neighbors": 1
+    },
+    "Logistic Regression": {
+      "C": 1
+    },
+    "ANN (MLP)": {
+      "alpha": 0.001,
+      "hidden_layer_sizes": [
+        64
+      ]
+    }
+  },
+  "best_params_per_fold": {
+    "Decision Tree": [
+      "{\"criterion\": \"gini\", \"max_depth\": null, \"min_samples_leaf\": 2}",
+      "{\"criterion\": \"gini\", \"max_depth\": null, \"min_samples_leaf\": 1}",
+      "{\"criterion\": \"gini\", \"max_depth\": null, \"min_samples_leaf\": 2}",
+      "{\"criterion\": \"gini\", \"max_depth\": null, \"min_samples_leaf\": 1}",
+      "{\"criterion\": \"gini\", \"max_depth\": null, \"min_samples_leaf\": 1}"
+    ],
+    "KNN": [
+      "{\"metric\": \"hamming\", \"n_neighbors\": 1}",
+      "{\"metric\": \"hamming\", \"n_neighbors\": 1}",
+      "{\"metric\": \"hamming\", \"n_neighbors\": 1}",
+      "{\"metric\": \"hamming\", \"n_neighbors\": 3}",
+      "{\"metric\": \"hamming\", \"n_neighbors\": 1}"
+    ],
+    "Logistic Regression": [
+      "{\"C\": 1}",
+      "{\"C\": 1}",
+      "{\"C\": 1}",
+      "{\"C\": 1}",
+      "{\"C\": 1}"
+    ],
+    "ANN (MLP)": [
+      "{\"alpha\": 0.001, \"hidden_layer_sizes\": [64]}",
+      "{\"alpha\": 0.001, \"hidden_layer_sizes\": [64]}",
+      "{\"alpha\": 0.001, \"hidden_layer_sizes\": [64]}",
+      "{\"alpha\": 0.001, \"hidden_layer_sizes\": [64]}",
+      "{\"alpha\": 0.001, \"hidden_layer_sizes\": [64]}"
+    ]
+  },
+  "robust_score_aug": {
+    "Decision Tree": 0.7535245901639344,
+    "KNN": 0.7976338797814206,
+    "Logistic Regression": 0.8828224043715847,
+    "ANN (MLP)": 0.8827021857923496
+  },
+  "final_model": "Logistic Regression",
+  "triage": {
+    "clean": {
+      "top1": {
+        "under": 0.0,
+        "over": 0.0,
+        "serious_missed_as_routine": 0.0,
+        "emergency_recall": 1.0
+      },
+      "rule_tau0.10": {
+        "under": 0.0,
+        "over": 0.0,
+        "serious_missed_as_routine": 0.0,
+        "emergency_recall": 1.0
+      },
+      "rule_tau0.05": {
+        "under": 0.0,
+        "over": 0.013157894736842105,
+        "serious_missed_as_routine": 0.0,
+        "emergency_recall": 1.0
+      }
+    },
+    "half": {
+      "top1": {
+        "under": 0.009868421052631578,
+        "over": 0.034868421052631576,
+        "serious_missed_as_routine": 0.01485148514851485,
+        "emergency_recall": 0.9789473684210527
+      },
+      "rule_tau0.10": {
+        "under": 0.002631578947368421,
+        "over": 0.0756578947368421,
+        "serious_missed_as_routine": 0.0039603960396039604,
+        "emergency_recall": 1.0
+      },
+      "rule_tau0.05": {
+        "under": 0.0,
+        "over": 0.17039473684210527,
+        "serious_missed_as_routine": 0.0,
+        "emergency_recall": 1.0
+      }
+    }
+  },
+  "abstain": {
+    "clean": [
+      {
+        "threshold": 0.0,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.05,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.1,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.15,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.2,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.25,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.3,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 1.0,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.9967105263157895,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.9967105263157895,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.9967105263157895,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.9967105263157895,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.993421052631579,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.9868421052631579,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.9802631578947368,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.9703947368421053,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.9638157894736842,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.9473684210526315,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.8947368421052632,
+        "selective_acc": 1.0
+      }
+    ],
+    "half": [
+      {
+        "threshold": 0.0,
+        "coverage": 1.0,
+        "selective_acc": 0.8730263157894737
+      },
+      {
+        "threshold": 0.05,
+        "coverage": 1.0,
+        "selective_acc": 0.8730263157894737
+      },
+      {
+        "threshold": 0.1,
+        "coverage": 0.9868421052631579,
+        "selective_acc": 0.8786666666666667
+      },
+      {
+        "threshold": 0.15,
+        "coverage": 0.9269736842105263,
+        "selective_acc": 0.8992193044712562
+      },
+      {
+        "threshold": 0.2,
+        "coverage": 0.8611842105263158,
+        "selective_acc": 0.9251336898395722
+      },
+      {
+        "threshold": 0.25,
+        "coverage": 0.8013157894736842,
+        "selective_acc": 0.9400656814449918
+      },
+      {
+        "threshold": 0.3,
+        "coverage": 0.7532894736842105,
+        "selective_acc": 0.9528384279475982
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 0.7039473684210527,
+        "selective_acc": 0.9570093457943926
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.6592105263157895,
+        "selective_acc": 0.9680638722554891
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.6223684210526316,
+        "selective_acc": 0.9778012684989429
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.5815789473684211,
+        "selective_acc": 0.9807692307692307
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.5342105263157895,
+        "selective_acc": 0.9864532019704434
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.4901315789473684,
+        "selective_acc": 0.9906040268456375
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.4519736842105263,
+        "selective_acc": 0.9912663755458515
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.4072368421052632,
+        "selective_acc": 0.9935379644588045
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.3592105263157895,
+        "selective_acc": 0.9926739926739927
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.30657894736842106,
+        "selective_acc": 0.9935622317596566
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.24605263157894736,
+        "selective_acc": 1.0
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.19144736842105264,
+        "selective_acc": 1.0
+      }
+    ]
+  },
+  "per_class_recall_clean": {
+    "AIDS": 1.0,
+    "Acne": 1.0,
+    "Alcoholic hepatitis": 1.0,
+    "Allergy": 1.0,
+    "Arthritis": 1.0,
+    "Bronchial Asthma": 1.0,
+    "Cervical spondylosis": 1.0,
+    "Chicken pox": 1.0,
+    "Chronic cholestasis": 1.0,
+    "Common Cold": 1.0,
+    "Dengue": 1.0,
+    "Diabetes": 1.0,
+    "Drug Reaction": 1.0,
+    "Fungal infection": 1.0,
+    "GERD": 1.0,
+    "Gastroenteritis": 1.0,
+    "Heart attack": 1.0,
+    "Hemorrhoids (piles)": 1.0,
+    "Hepatitis A": 1.0,
+    "Hepatitis B": 1.0,
+    "Hepatitis C": 1.0,
+    "Hepatitis D": 1.0,
+    "Hepatitis E": 1.0,
+    "Hypertension": 1.0,
+    "Hyperthyroidism": 1.0,
+    "Hypoglycemia": 1.0,
+    "Hypothyroidism": 1.0,
+    "Impetigo": 1.0,
+    "Jaundice": 1.0,
+    "Malaria": 1.0,
+    "Migraine": 1.0,
+    "Osteoarthritis": 1.0,
+    "Paralysis (brain hemorrhage)": 1.0,
+    "Paroxysmal positional vertigo": 1.0,
+    "Peptic ulcer disease": 1.0,
+    "Pneumonia": 1.0,
+    "Psoriasis": 1.0,
+    "Tuberculosis": 1.0,
+    "Typhoid": 1.0,
+    "Urinary tract infection": 1.0,
+    "Varicose veins": 1.0
+  },
+  "final_fit_seconds": 0.1337146759033203,
+  "model_file_kb": 44.1748046875,
+  "inference_ms": 0.250781774520874,
+  "mean_cv_fit_seconds_aug": {
+    "Decision Tree": 0.04080905914306641,
+    "KNN": 0.00125579833984375,
+    "Logistic Regression": 0.08945374488830567,
+    "ANN (MLP)": 7.0497818946838375
+  },
+  "total_runtime_s": 86.59496545791626
+}

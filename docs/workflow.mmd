@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph TRAIN["A. Offline: data preparation, training and evaluation"]
+    direction LR
+    A["Public dataset<br/>4,920 rows, 41 conditions,<br/>132 symptoms"] --> B["Clean and<br/>de-duplicate<br/>304 unique rows"] --> C["Stratified 5-fold<br/>split (outer)"] --> D["Training folds only:<br/>symptom-dropout<br/>augmentation"] --> E["Inner 3-fold grid<br/>search: DT, KNN,<br/>LogReg, ANN"] --> F["Test on unseen fold:<br/>100/75/50/30% symptoms,<br/>+noise, triage"] --> G{"Pick model by<br/>robustness<br/>score"} --> H["Fit on all rows,<br/>save model file"]
+  end
+  subgraph USE["B. Online: Streamlit application"]
+    direction LR
+    U["User selects<br/>symptoms"] --> V{"At least 1<br/>known symptom?"}
+    V -- yes --> X["Model returns<br/>probability for<br/>each condition"] --> Y{"Top probability<br/>at least 50%?"}
+    Y -- yes --> Z2["Show top-3<br/>conditions"] --> T["Urgency = highest tier of top-1<br/>and any condition with p at least 10%"] --> O["Output: urgency, top-3,<br/>explanation, follow-up questions"]
+    Y -- no --> Z1["Mark inconclusive,<br/>advise a doctor"] --> T
+    V -- no --> W["Error message"]
+  end
+  H -. loads model .-> X
